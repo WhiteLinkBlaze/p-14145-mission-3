@@ -14,14 +14,14 @@ public class WiseSayingService {
     WiseSayingRepository repo;
 
 
-    public WiseSayingService()
+    public WiseSayingService(String filePath)
     {
-        repo = new WiseSayingRepository();
+        repo = new WiseSayingRepository(filePath);
     }
     public String regist(String query)
     {
         String[] splited = query.split(",");
-        String answer = WiseSaying.num +"번 명언이 등록되었습니다.";
+        String answer = WiseSaying.getNum() +"번 명언이 등록되었습니다.";
         //0이 명언, 1이 작가
         repo.insert(splited[0], splited[1]);
         return answer;
@@ -102,14 +102,13 @@ public class WiseSayingService {
     {
         return repo.getCntPages();
     }
-    //명령) 수정?id=2
-    //명언(기존) : 과거에 집착하지 마라.
-    //명언 : 현재와 자신을 사랑하라.
-    //작가(기존) : 작자미상
-    //작가 : 홍길동
     public void modify(int id, String content, String author)
     {
         repo.modify(id,content,author);
     }
 
+    public boolean build() {
+        //임시
+        return repo.build();
+    }
 }

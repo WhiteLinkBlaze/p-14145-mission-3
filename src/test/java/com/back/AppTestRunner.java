@@ -19,6 +19,6 @@ public class AppTestRunner {
 
     }
     public static void settingInit(){
-        WiseSaying.num = 1;
+        WiseSaying.setNum(1);
     }
 }

@@ -12,17 +12,60 @@ import com.back.domain.wiseSaying.service.WiseSayingService;
 public class App {
     WiseSayingController controller;
     SystemController systemController;
+
     App() {
-        controller = new WiseSayingController();
-        //service = new WiseSayingService();
         systemController = new SystemController();
+        controller = new WiseSayingController(systemController.get("folder.path"));
+
     }
     App(String stream) {
-        controller = new WiseSayingController(stream);
-        //service = new WiseSayingService();
         systemController = new SystemController();
+        controller = new WiseSayingController(stream,systemController.get("folder.path"));
+
     }
-    public void run() {
-        controller.run();
+
+
+    public void run()
+    {
+        String command;
+        String[] splited;
+        String params;
+        boolean online = true;
+
+        System.out.println("== 명언 앱 ==");
+        while(online) {
+            System.out.print("명령) ");
+            params = "";
+            command = controller.getInput();
+            System.out.println();
+            if(command.contains("?"))
+            {
+                splited = command.split("\\?");
+                command = splited[0];
+                params = splited[1];
+            }
+
+            if(command.equals("종료"))online = false;
+            else if(command.equals("등록"))
+            {
+                controller.regist();
+            }
+            else if(command.equals("목록"))
+            {
+                controller.printList(params);
+            }
+            else if(command.contains("삭제"))
+            {
+                controller.delete(params);
+            }
+            else if(command.contains("수정"))
+            {
+                controller.modify(params);
+            }
+            else if(command.contains("빌드"))
+            {
+                controller.build();
+            }
+        }
     }
 }

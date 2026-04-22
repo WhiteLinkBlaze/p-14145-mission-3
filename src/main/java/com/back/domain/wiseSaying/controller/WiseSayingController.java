@@ -17,59 +17,33 @@ public class WiseSayingController {
     WiseSayingService wservice;
     Scanner sc;
 
-    public WiseSayingController()
+    public WiseSayingController(String filePath)
     {
-        wservice = new WiseSayingService();
+        wservice = new WiseSayingService(filePath);
         this.sc = new Scanner(System.in);
     }
-    public WiseSayingController(String stream)
+    public WiseSayingController(String stream, String filePath)
     {
-        wservice = new WiseSayingService();
+        wservice = new WiseSayingService(filePath);
         this.sc = new Scanner(stream);
     }
 
-
-    public void run()
-    {
-        String command;
-        String[] splited;
-        String params;
-        boolean online = true;
-
-        System.out.println("== 명언 앱 ==");
-        while(online) {
-            System.out.print("명령) ");
-            params = "";
-            command = sc.nextLine().trim();
-            System.out.println();
-            if(command.contains("?"))
-            {
-                splited = command.split("\\?");
-                command = splited[0];
-                params = splited[1];
-            }
-
-            if(command.equals("종료"))online = false;
-            else if(command.equals("등록"))
-            {
-                System.out.println(wservice.regist(regist()));
-            }
-            else if(command.equals("목록"))
-            {
-                printList(params);
-            }
-            else if(command.contains("삭제"))
-            {
-                System.out.println(wservice.delete(params));
-            }
-            else if(command.contains("수정"))
-            {
-                modify(params);
-            }
+    public void build(){
+        if(wservice.build())
+        {
+            System.out.println("data.json 파일의 내용이 갱신되었습니다.");
         }
     }
+    public String getInput()
+    {
+        return sc.nextLine().trim();
+    }
 
-    String regist()
+    public void delete(String params)
+    {
+        System.out.println(wservice.delete(params));
+    }
+    public void regist()
     {
         StringBuilder sb = new StringBuilder();
         System.out.print("명언 : ");
@@ -83,10 +57,10 @@ public class WiseSayingController {
         System.out.println();
         sb.append(author);
 
-        return sb.toString();
+        System.out.println(wservice.regist(sb.toString()));
     }
 
-    void modify(String params)
+    public void modify(String params)
     {
         StringBuilder answer = new StringBuilder();
         List<String[]> keyValue = SystemController.parsing(params);
@@ -122,7 +96,7 @@ public class WiseSayingController {
         wservice.modify(ws.getIdx(), afterContent, afterAuthor);
     }
 
-    void printList(String params)
+    public void printList(String params)
     {
         StringBuilder answer  = new StringBuilder();
         List<WiseSaying> wList = null;

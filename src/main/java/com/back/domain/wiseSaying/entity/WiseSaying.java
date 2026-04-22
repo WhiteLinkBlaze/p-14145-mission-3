@@ -9,7 +9,8 @@ public class WiseSaying {
     private int idx;
     private String content;
     private String  author;
-    public static int num = 1;
+    private static int num = 1;
+
     public WiseSaying(int idx, String content, String author)
     {
         this.idx = idx;
@@ -42,6 +43,37 @@ public class WiseSaying {
         this.author = "작자미상 "+num;
         num++;
     }
+    public static WiseSaying parseJson(String json)
+    {
+        WiseSaying ws;
+        json = json.replaceAll("[{}\"]", ""); // { } " 제거
+        String[] pairs = json.split(",");
+
+        int id = 0;
+        String content = "";
+        String author = "";
+
+        for (String pair : pairs) {
+            String[] kv = pair.split(":");
+            String key = kv[0].trim();
+            String value = kv[1].trim();
+
+            switch (key) {
+                case "id" -> id = Integer.parseInt(value);
+                case "content" -> content = value;
+                case "author" -> author = value;
+            }
+        }
+        ws = new WiseSaying(id,content,author);
+        return ws;
+    }
+
+    public static int getNum(){return num;}
+
+    public static void setNum(int i) {
+        WiseSaying.num = i;
+    }
+
     public int getIdx() {
         return idx;
     }
@@ -62,6 +94,12 @@ public class WiseSaying {
         this.author = author;
     }
 
+    public String makeJson(){
+
+        return "{id:"+idx+","
+            +"content:"+content+","
+            +"author:"+author+"}";
+    }
     @Override
     public String toString() {
         return idx +
