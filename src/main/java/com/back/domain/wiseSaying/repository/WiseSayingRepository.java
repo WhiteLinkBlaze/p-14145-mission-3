@@ -1,6 +1,7 @@
 package com.back.domain.wiseSaying.repository;
 
 import com.back.domain.wiseSaying.entity.WiseSaying;
+import com.back.domain.wiseSaying.service.WiseSayingService;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -22,17 +23,25 @@ public class WiseSayingRepository {
         mydb = loadAll(folderPath);
         mydb.sort(Comparator.comparing(WiseSaying::getIdx));
     }
-    public WiseSaying get(int id)
-    {
+
+    public WiseSaying findById(int id) {
         if(!contains(id)) return null;
         int index = indexOf(id);
         return mydb.get(index);
     }
-    public List<WiseSaying> getAll()
-    {
-        return this.mydb;
+    public WiseSaying add(WiseSaying ws) {
+        mydb.add(ws);
+        save(ws);
+        return ws;
     }
-
+    public boolean delete(int index) {
+        if(!contains(index)) return false;
+        int idx = indexOf(index);
+        WiseSaying ws = mydb.get(idx);
+        deleteFile(ws);
+        mydb.remove(idx);
+        return true;
+    }
     public List<WiseSaying> contentFindByKeyword(String keyword) {
         List<WiseSaying> answer = new ArrayList<>();
         for(WiseSaying ws : mydb)
@@ -42,49 +51,46 @@ public class WiseSayingRepository {
         }
         return answer;
     }
-    public void modify(int index, String content, String author)
-    {
-        WiseSaying ws;
-        if(!contains(index))return;
-        int idx = indexOf(index);
-        ws = mydb.get(idx);
-        ws.setContent(content);
-        ws.setAuthor(author);
-        update(ws);
+    public List<WiseSaying> authorFindByKeyword(String keyword) {
+        List<WiseSaying> list = new ArrayList<>();
+        for(WiseSaying ws : mydb)
+        {
+            if(ws.getAuthor().contains(keyword))list.add(ws);
+        }
+        return list;
     }
 
-    private boolean update(WiseSaying ws)
-    {
-        //임시
-        boolean answer = false;
-        answer = deleteFile(ws);
-        answer = save(ws);
+
+
+    private boolean contains(int idx) {
+        for(WiseSaying ws : mydb)
+        {
+            if(ws.getIdx() == idx) return true;
+        }
+        return false;
+    }
+    private int indexOf(int index) {
+        for(int i=0; i<mydb.size(); i++)
+        {
+            if(mydb.get(i).getIdx() == index) return i;
+        }
+        return -1;
+    }
+    public List<WiseSaying> getPage(int pageNum) {
+        List<WiseSaying> answer = new ArrayList<>();
+        int page = pageNum;
+        int start = Math.max(mydb.size()-PAGE_MAX_ELEMENT * page,0);
+        int end = Math.min(start + PAGE_MAX_ELEMENT, mydb.size());
+        for (int i = start; i < end; i++) {
+            answer.add(mydb.get(i));
+        }
         return answer;
     }
-
-
-    public void insert(String content, String author)
-    {
-        WiseSaying ws = new WiseSaying(content,author);
-        save(ws);
-        mydb.add(ws);
+    public int getCntPages(){
+        return (int)Math.ceil((double)mydb.size()/PAGE_MAX_ELEMENT);
     }
 
-    public void insert(String content)
-    {
-        mydb.add(new WiseSaying(content, "작자미상" + WiseSaying.getNum()));
-    }
-    public String delete(int index)
-    {
-        String answer = index+"번 명언은 존재하지 않습니다.";
-        if(!contains(index)) return answer;
-        int idx = indexOf(index);
-        WiseSaying ws = mydb.get(idx);
-        deleteFile(ws);
-        mydb.remove(idx);
-        answer = index+"번 명언이 삭제되었습니다.";
-        return answer;
-    }
+
     public boolean deleteFile(WiseSaying ws) {
         try {
             return Files.deleteIfExists(Path.of( folderPath + ws.getIdx() + ".json"));
@@ -93,56 +99,15 @@ public class WiseSayingRepository {
             return false;
         }
     }
-    private boolean contains(int idx)
-    {
-        for(WiseSaying ws : mydb)
-        {
-            if(ws.getIdx() == idx) return true;
-        }
-        return false;
-    }
-
-    private int indexOf(int index)
-    {
-        for(int i=0; i<mydb.size(); i++)
-        {
-            if(mydb.get(i).getIdx() == index) return i;
-        }
-        return -1;
-    }
-
-    public List<WiseSaying> authorFindByKeyword(String param) {
-        List<WiseSaying> answer = new ArrayList<>();
-        for(WiseSaying ws : mydb)
-        {
-            if(ws.getAuthor().contains(param))
-                answer.add(ws);
-        }
+    private boolean update(WiseSaying ws) {
+        //임시
+        boolean answer = false;
+        answer = deleteFile(ws);
+        answer = save(ws);
         return answer;
     }
-
-
-    public List<WiseSaying> getPage(int pageNum) {
-        List<WiseSaying> answer = new ArrayList<>();
-        int page = pageNum;
-        int end = mydb.size() - (page - 1) * PAGE_MAX_ELEMENT;
-        int start = Math.max(end - PAGE_MAX_ELEMENT, 0);
-        for (int i = start; i < end; i++) {
-            answer.add(mydb.get(i));
-        }
-        return answer;
-    }
-
-    public int getCntPages(){
-        return (int)Math.ceil((double)mydb.size()/PAGE_MAX_ELEMENT);
-    }
-
-
-
-
-    //save
-    public boolean save(String filename, String context)
-    {
+    // save
+    public boolean save(String filename, String context) {
         boolean answer = false;
         try(FileOutputStream fos = new FileOutputStream(filename);){
             fos.write(context.getBytes());
@@ -154,36 +119,19 @@ public class WiseSayingRepository {
         }
         return answer;
     }
-
-    public boolean save(){
-        boolean answer = false;
-        WiseSaying ws;
-        for(int i=0; i<mydb.size(); i++)
-        {
-            ws = mydb.get(i);
-            save(folderPath + ws.getIdx()+".json",ws.makeJson());
-        }
-        saveLastIdx();
-        return answer;
-    }
-
-    private boolean save(WiseSaying ws)
-    {
+    private boolean save(WiseSaying ws) {
         boolean answer = false;
         answer = save(folderPath + ws.getIdx()+".json", ws.makeJson());
         saveLastIdx();
         return answer;
     }
-
-    private boolean saveLastIdx()
-    {
+    private boolean saveLastIdx() {
         boolean answer = false;
-        answer = save(folderPath + "lastIdx.json",(WiseSaying.getNum()-1)+"");
+        answer = save(folderPath + "lastIdx.json",WiseSaying.getNum() + "");
         return answer;
     }
 
-    public boolean build()
-    {
+    public boolean build() {
         String fileName = "data.json";
         StringBuilder sb = new StringBuilder();
 
@@ -210,14 +158,12 @@ public class WiseSayingRepository {
         {
             for (File file : files) {
                 String content = new String(Files.readAllBytes(file.toPath()));
-                if(file.getName().contains("lastIdx"))
+                if(file.getName().startsWith("lastIdx"))
                 {
-                    WiseSaying.setNum(Integer.parseInt(content)-1);
-                    continue;
+                    WiseSaying.setNum(Integer.parseInt(content));
                 }
-                else if(!file.getName().contains("data")) {
+                else if(!file.getName().startsWith("data")) {
                     WiseSaying ws = WiseSaying.parseJson(content);
-                    //System.out.println(ws);
                     list.add(ws);
                 }
             }
@@ -226,9 +172,6 @@ public class WiseSayingRepository {
         {
             throw new RuntimeException("ioE: repo", e);
         }
-
-        int max_num = Math.max(list.getLast().getIdx()+1,WiseSaying.getNum());
-        WiseSaying.setNum(max_num);
         return list;
     }
 }

@@ -11,40 +11,18 @@ public class WiseSaying {
     private String  author;
     private static int num = 1;
 
-    public WiseSaying(int idx, String content, String author)
-    {
+    public WiseSaying(int idx, String content, String author) {
         this.idx = idx;
         this.content = content;
         this.author = author;
     }
 
-    public WiseSaying(int idx, String content)
-    {
-        this.idx = idx;
-        this.content = content;
-        this.author = "작자미상";
-    }
     public WiseSaying(String content, String author)
     {
-        this.idx = num++;
-        this.content = content;
-        this.author = author;
+        this(num++,content,author);
     }
-    public WiseSaying(String content)
-    {
-        this.idx = num++;
-        this.content = content;
-        this.author = "작자미상";
-    }
-    public WiseSaying()
-    {
-        this.idx = num;
-        this.content = "명언 "+num;
-        this.author = "작자미상 "+num;
-        num++;
-    }
-    public static WiseSaying parseJson(String json)
-    {
+
+    public static WiseSaying parseJson(String json) {
         WiseSaying ws;
         json = json.replaceAll("[{}\"]", ""); // { } " 제거
         String[] pairs = json.split(",");
@@ -100,6 +78,7 @@ public class WiseSaying {
             +"content:"+content+","
             +"author:"+author+"}";
     }
+
     @Override
     public String toString() {
         return idx +
@@ -108,13 +87,13 @@ public class WiseSaying {
     }
 
     @Override
-    public boolean equals(Object o)
-    {
+    public boolean equals(Object o) {
         if(this==o)return true;
         if(o == null || getClass() != o.getClass()) return false;
         WiseSaying dummy = (WiseSaying) o;
         return idx == ((WiseSaying) o).getIdx();
     }
+
     @Override
     public int hashCode() {
         return Objects.hash(idx); // equals에서 쓴 필드를 그대로 사용

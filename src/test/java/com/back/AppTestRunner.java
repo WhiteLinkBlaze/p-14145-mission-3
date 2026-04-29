@@ -12,7 +12,8 @@ public class AppTestRunner {
         str+="\n종료";
         Scanner scanner = TestUtil.genScanner(str);
         ByteArrayOutputStream bs = TestUtil.setOutToByteArray();
-        new App(str).run();
+        AppContext.renew(str);
+        new App().run();
         String out = bs.toString().trim();
         TestUtil.clearSetOutToByteArray();
         return out;

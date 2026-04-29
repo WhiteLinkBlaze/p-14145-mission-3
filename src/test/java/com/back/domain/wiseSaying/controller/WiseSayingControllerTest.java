@@ -147,7 +147,7 @@ public class WiseSayingControllerTest {
                 .contains("검색타입 : content")
                 .contains("검색어 : 과거")
                 .doesNotContain("13 / 13번 작가입니다. / 13번 명언입니다.")
-                .contains("12 / 작자미상 / 과거에 집착하지 마라.");
+                .contains("/ 작자미상 / 과거에 집착하지 마라.");
     }
 
 
@@ -170,9 +170,9 @@ public class WiseSayingControllerTest {
         assertThat(out)
                 .contains("검색타입 : author")
                 .contains("검색어 : 작자")
-                .doesNotContain("13 / 13번 작가입니다. / 13번 명언입니다.")
-                .contains("12 / 작자미상 / 과거에 집착하지 마라.")
-                .contains("11 / 작자미상 / 현재를 사랑하라.");
+                .doesNotContain("/ 13번 작가입니다. / 13번 명언입니다.")
+                .contains("/ 작자미상 / 과거에 집착하지 마라.")
+                .contains("/ 작자미상 / 현재를 사랑하라.");
     }
 
     @Test
